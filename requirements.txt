@@ -1,0 +1,15 @@
+# Numerical computation
+numpy==2.5.5
+
+# Chronos-2 and ONNX model export
+torch==2.15.0
+chronos-forecasting==3.0.0
+onnx==1.23.2
+onnxruntime==1.32.0
+onnxscript==0.7.2
+
+# Jupyter notebook support
+ipykernel==7.4.0
+
+# macOS build prerequisite
+pkgconf==3.0.7.post0; sys_platform == "darwin"

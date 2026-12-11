@@ -28,7 +28,7 @@ private:
     // init-list gives you no body to call it from -> build the options here.
     static Ort::SessionOptions makeOptions() {
         Ort::SessionOptions o;
-        o.SetIntraOpNumThreads(1);              // 1 -> bitwise reproducible
+        o.SetIntraOpNumThreads(4);              // 1 -> bitwise reproducible
         o.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_ALL);
         return o;
     }

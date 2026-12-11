@@ -28,7 +28,7 @@
 int main() {
     const auto t0 = std::chrono::steady_clock::now();
 
-    const bool        REFRESH_DATA = true;          // true only for a fresh pull
+    const bool        REFRESH_DATA = false;          // true only for a fresh pull
     const bool        REBUILD_PREP = true;
     const std::string TARGET_SEC   = "XAU Curncy";
 

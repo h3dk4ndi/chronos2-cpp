@@ -78,3 +78,31 @@ build/
 *.obj
 .vscode/
 .vs/
+
+# Development environments
+.venv/
+.venv-old/
+vcpkg/
+vcpkg_installed/
+
+# Build artefacts
+build/
+CMakeCache.txt
+CMakeFiles/
+__pycache__/
+
+# Bloomberg data
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Model weights
+*.onnx
+*.onnx.data
+
+# Experimental output
+tcn_loss.csv
+
+# macOS
+.DS_Store
