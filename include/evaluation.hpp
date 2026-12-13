@@ -7,9 +7,29 @@
 
 // check thoroughly 
 
+/*
 inline double QLike(double logActual, double logPred) {
     double r = std::exp(logActual - logPred);
     return r - (logActual - logPred) - 1.0;
+}
+*/
+
+inline double QLike(double logActual, double logPred) {
+    const double d = logActual - logPred;
+
+    if (std::abs(d) < 1e-4) {
+        return d * d * (
+            0.5 + d * (
+                1.0 / 6.0 + d * (
+                    1.0 / 24.0 + d * (
+                        1.0 / 120.0 + d / 720.0
+                    )
+                )
+            )
+        );
+    }
+
+    return std::expm1(d) - d;
 }
 
 /* ---- HAR-RV baseline -------------------------------------------------- */
