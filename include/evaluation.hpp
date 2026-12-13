@@ -35,6 +35,7 @@ inline double QLike(double logActual, double logPred) {
 /* ---- HAR-RV baseline -------------------------------------------------- */
 
 // backward-looking mean of x over [t-len+1, t]. NaN if any element is NaN.
+/*
 inline double TrailMean(const std::vector<double>& x, size_t t, size_t len) {
     if (t + 1 < len) return std::numeric_limits<double>::quiet_NaN();
     double s = 0.0;
@@ -44,10 +45,34 @@ inline double TrailMean(const std::vector<double>& x, size_t t, size_t len) {
     }
     return s / (double)len;
 }
+*/
+
+inline double TrailMean(
+    const std::vector<double>& x,
+    size_t t,
+    size_t len
+) {
+    if (len == 0 || t >= x.size() || len > t + 1)
+        return std::numeric_limits<double>::quiet_NaN();
+
+    double s = 0.0;
+
+    for (size_t k = t + 1 - len; k <= t; ++k) {
+        if (!std::isfinite(x[k]))
+            return std::numeric_limits<double>::quiet_NaN();
+
+        s += x[k];
+    }
+
+    return s / static_cast<double>(len);
+}
 
 // HAR design row at origin t: [1, daily, weekly, monthly] off the log-RV row.
 // all three look backward only, so using them at t leaks nothing.
 inline bool HarRow(const std::vector<double>& logrv, size_t t, double out[4]) {
+    if (t >= logrv.size()) {
+        return false;
+    };
     out[0] = 1.0;
     out[1] = logrv[t];
     out[2] = TrailMean(logrv, t, 5);

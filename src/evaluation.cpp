@@ -35,6 +35,7 @@ double StudentTwoSidedP(double t, double v) {
 }   // namespace
 
 // OLS by normal equations over origins [begin, end).  X'X b = X'y, 4x4.
+/*
 bool HarFit(const std::vector<double>& logrv, const std::vector<double>& y,
             size_t begin, size_t end, double beta[4]) {
     Eigen::Matrix4d XtX = Eigen::Matrix4d::Zero();
@@ -54,6 +55,64 @@ bool HarFit(const std::vector<double>& logrv, const std::vector<double>& y,
     for (int j = 0; j < 4; ++j) beta[j] = b[j];
     return true;
 }
+*/
+
+// OLS using column-pivoted Householder QR.
+bool HarFit(
+    const std::vector<double>& logrv,
+    const std::vector<double>& y,
+    size_t begin,
+    size_t end,
+    double beta[4]
+) {
+    // Validate input boundaries.
+    if (begin >= end ||
+        end > logrv.size() ||
+        end > y.size())
+        return false;
+
+    Eigen::MatrixXd X(end - begin, 4);
+    Eigen::VectorXd Y(end - begin);
+
+    double x[4];
+    Eigen::Index used = 0;
+
+    // Construct the regression design matrix.
+    for (size_t t = begin; t < end; ++t) {
+        if (!std::isfinite(y[t]) ||
+            !HarRow(logrv, t, x))
+            continue;
+
+        for (int j = 0; j < 4; ++j)
+            X(used, j) = x[j];
+
+        Y(used) = y[t];
+        ++used;
+    }
+
+    if (used < 100)
+        return false;
+
+    // Compute column-pivoted QR decomposition.
+    Eigen::ColPivHouseholderQR<Eigen::MatrixXd>
+        qr(X.topRows(used));
+
+    // Reject rank-deficient regressions.
+    if (qr.rank() < 4)
+        return false;
+
+    // Estimate regression coefficients.
+    Eigen::Vector4d b = qr.solve(Y.head(used));
+
+    if (!b.allFinite())
+        return false;
+
+    for (int j = 0; j < 4; ++j)
+        beta[j] = b[j];
+
+    return true;
+}
+
 
 DMResult DieboldMariano(const std::vector<double>& lossA, const std::vector<double>& lossB, size_t h) {
     const size_t n = lossA.size();
@@ -67,7 +126,7 @@ DMResult DieboldMariano(const std::vector<double>& lossA, const std::vector<doub
     for (size_t j = 0; j <= L; ++j) {
         double g = 0.0;
         for (size_t i = j; i < n; ++i) g += (d[i]-dbar)*(d[i-j]-dbar);
-        g /= (double)(n - j);
+        g /= static_cast<double>(n);
         var += (j == 0) ? g : 2.0*(1.0 - (double)j/(double)(L+1))*g;
     }
 

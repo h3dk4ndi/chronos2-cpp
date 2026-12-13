@@ -35,3 +35,28 @@ if(USE_BLPAPI)
     target_link_directories(chronos2    PRIVATE ${BLPAPI_ROOT}/lib)
     target_link_libraries(chronos2      PRIVATE blpapi3_64)
 endif()
+
+
+# GoogleTest
+include(CTest)
+
+if(BUILD_TESTING)
+
+    find_package(GTest CONFIG REQUIRED)
+
+    add_executable(chronos2_tests
+    tests/test_evaluation.cpp
+    src/evaluation.cpp
+    )
+
+    target_include_directories(chronos2_tests PRIVATE include)
+
+    target_link_libraries(chronos2_tests PRIVATE
+        GTest::gtest_main
+        Eigen3::Eigen
+    )
+
+    include(GoogleTest)
+    gtest_discover_tests(chronos2_tests)
+
+endif()

@@ -1,7 +1,8 @@
 {
   "dependencies": [
     "eigen3",
+    "onnxruntime",
     "sqlite3",
-    "onnxruntime"
+    "gtest"
   ]
 }
